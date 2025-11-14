@@ -12,15 +12,28 @@ interface CartState {
   items: CartItem[];
 }
 
+// Load existing cart from localStorage (if any)
+const loadCart = (): CartItem[] => {
+  try {
+    const savedCart = localStorage.getItem("cartItems");
+    return savedCart ? JSON.parse(savedCart) : [];
+  } catch {
+    return [];
+  }
+};
+
 const initialState: CartState = {
-  items: [],
+  items: loadCart(),
+};
+
+const saveCartToStorage = (items: CartItem[]) => {
+  localStorage.setItem("cartItems", JSON.stringify(items));
 };
 
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    // Add new item or increase existing by 1
     addToCart: (state, action: PayloadAction<CartItem>) => {
       const existingItem = state.items.find((i) => i.id === action.payload.id);
       if (existingItem) {
@@ -28,32 +41,29 @@ const cartSlice = createSlice({
       } else {
         state.items.push({ ...action.payload, quantity: 1 });
       }
+      saveCartToStorage(state.items);
     },
 
-    // Remove item completely
     removeFromCart: (state, action: PayloadAction<number>) => {
       state.items = state.items.filter((i) => i.id !== action.payload);
+      saveCartToStorage(state.items);
     },
 
-    // Increase quantity by 1
     increaseQuantity: (state, action: PayloadAction<number>) => {
       const item = state.items.find((i) => i.id === action.payload);
-      if (item) {
-        item.quantity += 1;
-      }
+      if (item) item.quantity += 1;
+      saveCartToStorage(state.items);
     },
 
-    // Decrease quantity by 1 but not below 1
     decreaseQuantity: (state, action: PayloadAction<number>) => {
       const item = state.items.find((i) => i.id === action.payload);
-      if (item && item.quantity > 1) {
-        item.quantity -= 1;
-      }
+      if (item && item.quantity > 1) item.quantity -= 1;
+      saveCartToStorage(state.items);
     },
 
-    // Clear entire cart
     clearCart: (state) => {
       state.items = [];
+      saveCartToStorage([]);
     },
   },
 });

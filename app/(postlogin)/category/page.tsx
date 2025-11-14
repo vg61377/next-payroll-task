@@ -13,19 +13,36 @@ const sortOptions = [
   { label: "Name: Z → A", value: "nameDesc" },
 ];
 
-function page() {
+function Page() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(sortOptions[0]);
   const [products, setProducts] = useState([]);
   const debounceValue = useDebounce(search);
+  const [loading, setLoading] = useState(false);
 
   const fetchProducts = async () => {
-    const params = { page: 1, limit: 10, search: debounceValue };
-    const res = await productService.fetchAllProduct(params);
-    if (res?.success) {
-      setProducts(res?.data?.rows);
+    try {
+      setLoading(true);
+
+      const params = {
+        page: 1,
+        limit: 10,
+        search: debounceValue,
+      };
+
+      const res = await productService.fetchAllProduct(params);
+
+      if (res?.success) {
+        setProducts(res?.data?.rows || []);
+      } else {
+        setProducts([]);
+      }
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      setProducts([]);
+    } finally {
+      setLoading(false);
     }
-    console.log("res", res);
   };
 
   useEffect(() => {
@@ -37,6 +54,7 @@ function page() {
       <h1 className="text-2xl font-semibold mb-6 text-gray-800">
         Shop Products 🛍️
       </h1>
+
       <SearchSortBar
         search={search}
         setSearch={setSearch}
@@ -44,9 +62,17 @@ function page() {
         setSort={setSort}
         sortOptions={sortOptions}
       />
-      <ProductList products={products} />
+
+      {/* 👇 No data fallback when not loading */}
+      {!loading && products.length === 0 ? (
+        <p className="text-gray-500 mt-10 text-center text-lg">
+          No products found. Try a different search 🔍
+        </p>
+      ) : (
+        <ProductList products={products} loading={loading} />
+      )}
     </div>
   );
 }
 
-export default page;
+export default Page;

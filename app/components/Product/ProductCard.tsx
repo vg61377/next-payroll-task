@@ -3,9 +3,10 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "@/store/slices/cartSlice";
 import { getFullImageUrl } from "@/utils/constants";
+import toast from "react-hot-toast";
 
 interface Product {
   id: number;
@@ -16,16 +17,19 @@ interface Product {
 
 interface Props {
   product: Product;
-  onAddToCart: (id: number) => void;
 }
 
-const ProductCard: React.FC<Props> = ({ product, onAddToCart }) => {
+const ProductCard: React.FC<Props> = ({ product }) => {
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const cartItems = useSelector((state: any) => state?.cart?.items || []);
+  const isAdded = cartItems.some((item: any) => item.id === product.id);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
     dispatch(addToCart(product));
+    toast.success("Item added to cart");
   };
 
   return (
@@ -51,10 +55,12 @@ const ProductCard: React.FC<Props> = ({ product, onAddToCart }) => {
 
         <button
           onClick={handleAdd}
-          className="mt-4 flex items-center justify-center gap-2 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className={
+            "mt-4 flex items-center justify-center gap-2 py-2 rounded-lg font-medium transition-colors bg-blue-600 text-white hover:bg-blue-700"
+          }
         >
           <ShoppingCartIcon size={18} />
-          Add to Cart
+          {isAdded ? "Item Added in Cart" : "Add to Cart"}
         </button>
       </div>
     </div>

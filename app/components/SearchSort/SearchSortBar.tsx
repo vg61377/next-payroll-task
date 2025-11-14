@@ -25,6 +25,7 @@ const SearchSortBar: React.FC<Props> = ({
         value={search}
         onChange={setSearch}
         label="Search Products"
+        placeholder="Search"
       />
       <FormAutocomplete
         name="sort"

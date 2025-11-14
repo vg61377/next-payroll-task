@@ -30,7 +30,7 @@ const Navbar = () => {
 
   return (
     <nav className="flex items-center justify-between px-6 py-3 bg-white border-b border-b-gray-500">
-      <div className="text-3xl text-blue-600">Logo</div>
+      <div className="text-3xl text-blue-600">Shopping</div>
       <div className="flex items-center gap-6">
         {navLinks.map((link) => {
           const isActive = pathname === link.href;
@@ -40,8 +40,8 @@ const Navbar = () => {
               href={link.href}
               className={`font-semibold transition ${
                 isActive
-                  ? "text-blue-800 border-b-3 border-blue-800 pb-1"
-                  : "text-blue-600 hover:text-blue-800"
+                  ? "text-white bg-blue-600 rounded-lg py-1 px-2"
+                  : "text-blue-600 hover:text-blue-700"
               }`}
             >
               {link.label}
